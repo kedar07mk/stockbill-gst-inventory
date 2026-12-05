@@ -642,12 +642,13 @@ CRUD: `/items`, `/vendors`, `/customers` (soft-delete via `is_active`) · `GET /
 Scope: monorepo scaffold, migrations (§4), shared helpers incl. **GST engine + tests**, realistic seed, API for dashboard/search/settings,
 Sidebar + TopBar + Dashboard, placeholder routes for all modules.
 Verify:
-- [ ] `npm install && npm run db:reset && npm run dev` starts both servers on a clean Windows machine.
-- [ ] `npm test` passes, including the §6.3 fixtures.
-- [ ] `npm run verify:stock` prints PASS for all seeded items.
-- [ ] Attempting `UPDATE stock_ledger ...`/`DELETE` in sqlite shell is rejected by triggers.
-- [ ] Dashboard shows seeded KPIs, both charts toggle Quantity/Value, Pending Actions counts match raw SQL counts, items link works, activity feed populated.
-- [ ] Global search finds an item by SKU and a customer by name; `+` menu lists all create actions.
+- [x] `npm install && npm run db:reset && npm run dev` starts both servers on a clean Windows machine.
+- [x] `npm test` passes, including the §6.3 fixtures.
+- [x] `npm run verify:stock` prints PASS for all seeded items.
+- [x] Attempting `UPDATE stock_ledger ...`/`DELETE` in sqlite shell is rejected by triggers.
+- [x] Dashboard shows seeded KPIs, both charts toggle Quantity/Value, Pending Actions counts match raw SQL counts, items link works, activity feed populated.
+- [x] Global search finds an item by SKU and a customer by name; `+` menu lists all create actions.
+
 
 ### Phase 2 — Items, Vendors, Customers, Stock Adjustments, Ledger
 Scope: full CRUD UIs with validation (GSTIN/HSN/state), opening stock posting, item detail page with ledger tab, stock adjustment form + void, low-stock filter, Settings (company profile, tax rates, numbering preview).
@@ -693,3 +694,12 @@ GST rates are configurable data, not code; confirm applicable rates with your ta
 
 ## 13. Agent Working Log
 (Cline: append dated notes here after each phase: what was built, deviations, known issues.)
+- **2026-12-05 (Phase 1 Complete):**
+  - Built full monorepo with `shared`, `server`, and `client` workspaces using npm workspaces and TypeScript strict.
+  - Implemented `shared` package: `money.ts` (roundHalfUp, formatINR), `qty.ts` (milli conversions), `gst.ts` (exact §6 calculation engine with line and doc-level discounts, pro-rata allocation, intra/inter tax, round-off, HSN summary), `gstin.ts`, `states.ts`, `words.ts` (Indian number-to-words with lakh/crore support). Comprehensive Vitest suite passing all tests including §6.3 fixtures.
+  - Implemented SQLite database schema in `001_init.sql` verbatim per §4 with append-only ledger triggers, stock guards, and payment status views.
+  - Implemented realistic industrial seed (`seed.ts`) with Shree Ganesh Industrial Supplies Pvt Ltd, 24 industrial items across all GST rates, 8 vendors, 10 customers, and historical documents.
+  - Implemented ledger service (`ledger.service.ts`) with `postLedger()` and stock integrity check script (`verify-stock.ts`).
+  - Implemented Express API for health, company settings, search, and dashboard summary/analytics exactly per §9.
+  - Implemented React client UI with Tailwind CSS, AppShell (collapsible Sidebar + TopBar with Quick Create & search), and Live Dashboard featuring KPI cards, Recharts top-selling items, top-stocked quantity/value toggle, pending actions panel with deep links, and recent activities feed.
+  - All quality gates (`npm test`, `npm run verify:stock`, `npm run typecheck`, `npm run build`, `npm run db:reset`) pass successfully.
