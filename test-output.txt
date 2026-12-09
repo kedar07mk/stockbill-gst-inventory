@@ -1,0 +1,23 @@
+
+> test
+> vitest run
+
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Unhandled Error ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+Error: An Application Control policy has blocked this file.
+\\?\E:\Vibe_Coded_projects\stockbill-gst-inventory\node_modules\@rollup\rollup-win32-x64-msvc\rollup.win32-x64-msvc.node
+    at Module._extensions..node (node:internal/modules/cjs/loader:1661:18)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+    at require (node:internal/modules/helpers:182:18)
+    at requireWithFriendlyError (E:\Vibe_Coded_projects\stockbill-gst-inventory\node_modules\rollup\dist\native.js:102:10)
+    at Object.<anonymous> (E:\Vibe_Coded_projects\stockbill-gst-inventory\node_modules\rollup\dist\native.js:133:22)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Module.load (node:internal/modules/cjs/loader:1266:32) {
+  code: 'ERR_DLOPEN_FAILED'
+}
+
+
+

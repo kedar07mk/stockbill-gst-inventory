@@ -695,6 +695,28 @@ GST rates are configurable data, not code; confirm applicable rates with your ta
 ## 13. Agent Working Log
 (Cline: append dated notes here after each phase: what was built, deviations, known issues.)
 - **2026-12-05 (Phase 1 Complete):**
+- **2026-12-09 (Phase 2 Stages 1–2):** Added shared Zod schemas (`itemInputSchema`, `partyInputSchema`, `adjustmentInputSchema`, `companySettingsSchema`, `listQuerySchema`, `Paginated<T>`) with tests; built `server/src/lib/list.ts`, `validate.middleware.ts`, `AppError` in `error.middleware.ts`, and Items/Vendors/Customers services & routes with gate tests. `npm run typecheck && npm test` passed (27/27 tests).
+- **2026-12-09 (Phase 2 Stage 3):** Built Stock Adjustments service & routes (`POST /api/stock-adjustments`, `GET`, `GET /:id`, `POST /:id/void`) with period-lock check, per-item aggregation, `INSUFFICIENT_STOCK` rollback without burning sequence numbers, and `REVERSAL` voiding. Gate tests passed.
+- **2026-12-09 (Phase 2 Stage 4):** Implemented `GET/PUT /api/settings`, `GET/POST/PATCH /api/tax-rates`, `GET /api/numbering/preview`, and `POST /api/admin/verify-stock` with gate tests.
+  - **Phase 2 API Endpoints (for Client):**
+    - `GET /api/items?q&filter=all|low-stock|out-of-stock|inactive&page&pageSize&sort` → `Paginated<Item & { stock_value_paise }>`
+    - `GET /api/items/:id` → `{ data: Item & { stock_value_paise, has_movements, last_movement_at } }`
+    - `GET /api/items/:id/ledger?page&pageSize` → `Paginated<LedgerRow & { source_label }>`
+    - `POST /api/items` (`ItemInput`) → `201 { data: Item }` | `409 DUPLICATE_SKU`
+    - `PUT /api/items/:id` (`ItemInput`) → `{ data: Item }` | `409 UNIT_LOCKED | OPENING_STOCK_LOCKED`
+    - `DELETE /api/items/:id` → `{ data: Item, warning?: 'HAS_STOCK', stock_milli }` | `POST /api/items/:id/activate` → `{ data: Item }`
+    - `GET /api/vendors|customers?q&filter=active|inactive|all&page&pageSize&sort` → `Paginated<Vendor|Customer>`
+    - `GET /api/vendors|customers/:id` → `{ data: Party & { has_documents } }`
+    - `POST /api/vendors|customers` (`VendorInput|CustomerInput`) → `201 { data, warnings }` | `409 DUPLICATE_PARTY`
+    - `PUT /api/vendors|customers/:id` → `{ data, warnings }` | `DELETE /:id` & `POST /:id/activate` → `{ data }`
+    - `GET /api/stock-adjustments?q&reason&from&to&status&page&pageSize` → `Paginated<Adj & { line_count, net_qty_milli }>`
+    - `GET /api/stock-adjustments/:id` → `{ data: Adj & { lines, ledger_rows } }`
+    - `POST /api/stock-adjustments` (`AdjustmentInput`) → `201 { data: Adj }` | `422 PERIOD_LOCKED | INSUFFICIENT_STOCK`
+    - `POST /api/stock-adjustments/:id/void` → `{ data: Adj }` | `409 ALREADY_VOID`
+    - `GET /api/settings` → `{ data: CompanySettings }` | `PUT /api/settings` (`CompanySettingsInput`) → `{ data, warnings }`
+    - `GET /api/tax-rates` → `{ data: TaxRate[] }` | `POST /api/tax-rates` (`{ rate_bp }`) → `201 { data }` | `PATCH /api/tax-rates/:id` → `{ data }`
+    - `GET /api/numbering/preview?date=YYYY-MM-DD` → `{ data: { fy, preview } }`
+    - `POST /api/admin/verify-stock` → `{ data: { status, items, invoice_issues } }`
   - Built full monorepo with `shared`, `server`, and `client` workspaces using npm workspaces and TypeScript strict.
   - Implemented `shared` package: `money.ts` (roundHalfUp, formatINR), `qty.ts` (milli conversions), `gst.ts` (exact §6 calculation engine with line and doc-level discounts, pro-rata allocation, intra/inter tax, round-off, HSN summary), `gstin.ts`, `states.ts`, `words.ts` (Indian number-to-words with lakh/crore support). Comprehensive Vitest suite passing all tests including §6.3 fixtures.
   - Implemented SQLite database schema in `001_init.sql` verbatim per §4 with append-only ledger triggers, stock guards, and payment status views.

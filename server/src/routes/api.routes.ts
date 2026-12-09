@@ -9,6 +9,17 @@ import {
   getPendingActions,
   getActivities,
 } from '../services/dashboard.service.js';
+import { companySettingsSchema } from 'stockbill-shared';
+import { z } from 'zod';
+import { validateBody } from '../middleware/validate.middleware.js';
+import * as settingsService from '../services/settings.service.js';
+import * as taxRatesService from '../services/taxRates.service.js';
+import * as numberingService from '../services/numbering.service.js';
+import * as adminService from '../services/admin.service.js';
+import itemsRouter from './items.routes.js';
+import vendorsRouter from './vendors.routes.js';
+import customersRouter from './customers.routes.js';
+import adjustmentsRouter from './adjustments.routes.js';
 
 const router = Router();
 
@@ -17,12 +28,37 @@ router.get('/health', (req, res) => {
 });
 
 router.get('/settings', (req, res) => {
-  const settings = db.prepare('SELECT * FROM company_settings WHERE id = 1').get();
-  res.json({ data: settings });
+  res.json({ data: settingsService.getSettings() });
 });
 
-router.put('/settings', (req, res) => {
-  res.status(501).json({ error: { code: 'NOT_IMPLEMENTED', message: 'Company settings update coming in Phase 2' } });
+router.put('/settings', validateBody(companySettingsSchema), (req, res) => {
+  res.json(settingsService.updateSettings(req.body));
+});
+
+router.get('/tax-rates', (req, res) => {
+  res.json({ data: taxRatesService.listTaxRates() });
+});
+
+router.post(
+  '/tax-rates',
+  validateBody(z.object({ rate_bp: z.number().int().min(0) })),
+  (req, res) => {
+    res.status(201).json({ data: taxRatesService.createTaxRate(req.body.rate_bp) });
+  }
+);
+
+router.patch('/tax-rates/:id', (req, res) => {
+  const id = Number(req.params.id);
+  res.json({ data: taxRatesService.toggleTaxRate(id) });
+});
+
+router.get('/numbering/preview', (req, res) => {
+  const date = typeof req.query.date === 'string' ? req.query.date : undefined;
+  res.json({ data: numberingService.previewNextDocNumbers(date) });
+});
+
+router.post('/admin/verify-stock', (req, res) => {
+  res.json({ data: adminService.verifyStock() });
 });
 
 router.get('/search', (req, res) => {
@@ -80,5 +116,10 @@ router.get('/dashboard/activities', (req, res) => {
   const limit = Number(req.query.limit) || 15;
   res.json({ data: getActivities(limit) });
 });
+
+router.use('/items', itemsRouter);
+router.use('/vendors', vendorsRouter);
+router.use('/customers', customersRouter);
+router.use('/stock-adjustments', adjustmentsRouter);
 
 export default router;

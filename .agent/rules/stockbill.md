@@ -1,0 +1,11 @@
+# StockBill: always-on rules
+- Read PROJECT_PLAN.md before any task. §3 conventions, §4 schema, §5 ledger rules, §6 GST, §10 UX are binding.
+- Money = integer paise. Qty = integer milli-units. GST rate = basis points. Dates = YYYY-MM-DD. No floats for money.
+- stock_ledger and items.current_stock_milli change ONLY through postLedger() inside db.transaction(...).immediate().
+- Never rename schema columns or create duplicate tables. New migrations only as 002_*.sql, justified in PROJECT_PLAN.md §13.
+- Routes are thin; business logic lives in server/src/services/. Errors: {error:{code,message,details}} in plain English.
+- Windows + PowerShell: no bash-only syntax in npm scripts or commands.
+- Do not add libraries without justifying them in PROJECT_PLAN.md §13.
+- Never start work from a later phase than the one requested.
+- After each stage: run `npm run typecheck && npm test`, commit "phase2: stage N <name>", append progress to PROJECT_PLAN.md §13, post a max 8-line report, then STOP and wait for me to say "continue".
+- Keep any implementation-plan artifact short: a task list plus a file list.
